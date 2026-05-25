@@ -1,0 +1,85 @@
+{
+  "info": {
+    "_postman_id": "bfhl-hiring-challenge-collection",
+    "name": "BFHL Hiring Challenge",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Generate Webhook",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "pm.environment.set(\"webhookUrl\", jsonData.webhookUrl);",
+              "pm.environment.set(\"accessToken\", jsonData.accessToken);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Lavesh Sewani\",\n    \"regNo\": \"0827AL231065\",\n    \"email\": \"laveshsewani231284@acropolis.in\"\n}"
+        },
+        "url": {
+          "raw": "https://bfhldevapigw.healthrx.co.in/hiring/generateWebhook/JAVA",
+          "protocol": "https",
+          "host": [
+            "bfhldevapigw",
+            "healthrx",
+            "co",
+            "in"
+          ],
+          "path": [
+            "hiring",
+            "generateWebhook",
+            "JAVA"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Submit Query",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"finalQuery\": \"SELECT p.AMOUNT AS SALARY, CONCAT(e.FIRST_NAME, ' ', e.LAST_NAME) AS NAME, TIMESTAMPDIFF(YEAR, e.DOB, CURDATE()) AS AGE, d.DEPARTMENT_NAME FROM PAYMENTS p JOIN EMPLOYEE e ON p.EMP_ID = e.EMP_ID JOIN DEPARTMENT d ON e.DEPARTMENT = d.DEPARTMENT_ID WHERE DAY(p.PAYMENT_TIME) <> 1 ORDER BY p.AMOUNT DESC LIMIT 1;\"\n}"
+        },
+        "url": {
+          "raw": "{{webhookUrl}}",
+          "host": [
+            "{{webhookUrl}}"
+          ]
+        }
+      }
+    }
+  ]
+}
